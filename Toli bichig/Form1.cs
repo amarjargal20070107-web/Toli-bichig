@@ -8,13 +8,16 @@ namespace Toli_bichig
     public partial class Form1 : Form
     {
         private string dbPath = Path.Combine(
-    Application.StartupPath, "toli.db");
+     AppDomain.CurrentDomain.BaseDirectory, "toli.db");
 
         private string savedDbPath = Path.Combine(
             Application.StartupPath, "saved.db");
         public Form1()
         {
             InitializeComponent();
+            MessageBox.Show(
+    "DB: " + dbPath + "\nSaved DB: " + savedDbPath
+);
 
         }
 
@@ -25,6 +28,35 @@ namespace Toli_bichig
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            using (var connection = new SqliteConnection(
+     new SqliteConnectionStringBuilder
+     {
+         DataSource = dbPath
+     }.ToString()))
+            {
+                connection.Open();
+
+                using var command = connection.CreateCommand();
+                command.CommandText =
+                    "SELECT name FROM sqlite_master WHERE type='table'";
+
+                using var reader = command.ExecuteReader();
+
+                string tables = "";
+
+                while (reader.Read())
+                {
+                    tables += reader.GetString(0) + "\n";
+                }
+
+                MessageBox.Show(
+                    "DB зам: " + dbPath +
+                    "\nХүснэгтүүд:\n" + tables
+
+
+
+ );
+            }
             cmbSort.Items.Clear();
 
             cmbSort.Items.Add("ID");
@@ -46,19 +78,24 @@ namespace Toli_bichig
 
             return "id";
         }
+
         private void LoadWords()
         {
             try
             {
-                using (var connection = new SqliteConnection(
-                    $"Data Source={dbPath}"))
+                var connectionString = new SqliteConnectionStringBuilder
+                {
+                    DataSource = dbPath
+                }.ToString();
+
+                using (var connection = new SqliteConnection(connectionString))
                 {
                     connection.Open();
 
                     string sortColumn = GetSortColumn();
 
                     string query = $@"
-                SELECT 
+                SELECT
                     id AS realId,
                     ROW_NUMBER() OVER (ORDER BY {sortColumn}) AS displayNumber,
                     eng, mon, rus
@@ -79,7 +116,6 @@ namespace Toli_bichig
                         dgvWords.Columns["colRussian"].DataPropertyName = "rus";
 
                         dgvWords.DataSource = table;
-
                         dgvWords.ReadOnly = true;
                         dgvWords.AllowUserToAddRows = false;
                     }
@@ -87,11 +123,19 @@ namespace Toli_bichig
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Алдаа: " + ex.Message);
+                MessageBox.Show("Үг ачаалахад алдаа гарлаа: " + ex.Message);
             }
         }
+
+
         private void LoadSavedWords()
         {
+            MessageBox.Show(
+     "DB зам: " + dbPath +
+     "\nФайл байгаа эсэх: " + File.Exists(dbPath) +
+     "\nФайлын хэмжээ: " + new FileInfo(dbPath).Length + " bytes"
+ 
+);
             try
             {
                 using (var connection = new SqliteConnection(

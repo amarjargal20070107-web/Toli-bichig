@@ -57,6 +57,7 @@
             dataGridView1 = new DataGridView();
             btnRemoveSaved = new Button();
             cmbSort = new ComboBox();
+            button1 = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvWords).BeginInit();
             panelTop.SuspendLayout();
             panelBottom.SuspendLayout();
@@ -283,6 +284,7 @@
             // 
             // panelBottom
             // 
+            panelBottom.Controls.Add(button1);
             panelBottom.Controls.Add(statusStrip1);
             panelBottom.Controls.Add(btnAdd);
             panelBottom.Controls.Add(btnSave);
@@ -347,6 +349,15 @@
             cmbSort.Size = new Size(151, 28);
             cmbSort.TabIndex = 26;
             // 
+            // button1
+            // 
+            button1.Location = new Point(846, 21);
+            button1.Name = "button1";
+            button1.Size = new Size(94, 29);
+            button1.TabIndex = 22;
+            button1.Text = "button1";
+            button1.UseVisualStyleBackColor = true;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -407,5 +418,6 @@
         private DataGridViewTextBoxColumn colRussian;
         private Button btnRemoveSaved;
         private ComboBox cmbSort;
+        private Button button1;
     }
 }
